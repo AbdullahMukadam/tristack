@@ -50,6 +50,8 @@ jobs:
           ISSUE_NUMBER: ${{ inputs.issue || github.event.issue.number }}
           TRIAGE_RESUME_PLAN: ${{ github.event.client_payload.planId }}
           GITHUB_TOKEN: ${{ github.token }}
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_USER_ID: ${{ vars.COMPOSIO_USER_ID }}
           TRIAGE_USER: ${{ vars.TRIAGE_USER }}
           INTENTLOCK_URL: ${{ secrets.INTENTLOCK_URL }}
           INTENTLOCK_API_KEY: ${{ secrets.INTENTLOCK_API_KEY }}

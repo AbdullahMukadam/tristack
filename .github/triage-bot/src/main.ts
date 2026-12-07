@@ -1,8 +1,10 @@
+import { Composio } from "@composio/core";
 import { providerFromEnv, RunStatus, S3CheckpointStore } from "@intentlock/guard";
 import { HybridGate } from "@intentlock/sdk";
 import { z } from "zod";
 
-import { githubClient, resumeTriage, type TriageOutcome, triageIssue } from "./bot.ts";
+import { githubClient, restGitHub, resumeTriage, type TriageOutcome, triageIssue } from "./bot.ts";
+import { COMPOSIO_GITHUB_VERSION, composioGitHub } from "./composio.ts";
 
 const STORAGE = [
   "CHECKPOINT_S3_ENDPOINT",
@@ -22,6 +24,9 @@ const Env = z
     INTENTLOCK_API_KEY: z.string().min(1),
     GITHUB_TOKEN: z.string().min(1),
     GITHUB_REPOSITORY: z.string().min(1),
+    COMPOSIO_API_KEY: text,
+    COMPOSIO_USER_ID: text,
+    COMPOSIO_GITHUB_VERSION: text,
     ISSUE_NUMBER: unset.or(z.coerce.number().int().positive()).optional(),
     TRIAGE_USER: unset.or(z.email()).optional(),
     TRIAGE_RESUME_PLAN: unset.or(z.string().regex(/^[\w-]{1,64}$/)).optional(),
@@ -71,10 +76,24 @@ const checkpoints = env.CHECKPOINT_KEY
     })
   : undefined;
 
+const composioUser = env.COMPOSIO_USER_ID ?? "default";
+const github = env.COMPOSIO_API_KEY
+  ? composioGitHub(
+      new Composio({ apiKey: env.COMPOSIO_API_KEY }),
+      composioUser,
+      env.COMPOSIO_GITHUB_VERSION ?? COMPOSIO_GITHUB_VERSION,
+    )
+  : restGitHub(githubClient(env.GITHUB_TOKEN));
+console.log(
+  env.COMPOSIO_API_KEY
+    ? `GitHub tools: Composio (user ${composioUser})`
+    : "GitHub tools: GitHub REST API (GITHUB_TOKEN)",
+);
+
 const common = {
   provider: providerFromEnv(),
   gate,
-  gh: githubClient(env.GITHUB_TOKEN),
+  github,
   onEvent: (e: { type: string; tool?: string; ruleId?: string | null; reason?: string }) =>
     console.log([e.type, e.tool, e.ruleId, e.reason].filter(Boolean).join(" ")),
 };
