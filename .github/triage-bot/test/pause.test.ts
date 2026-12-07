@@ -25,7 +25,7 @@ import {
 import { LocalGate } from "@intentlock/sdk";
 import { beforeAll, describe, expect, test } from "vitest";
 
-import { type GitHub, type GitHubBody, resumeTriage, triageIssue } from "../src/bot.ts";
+import { type GitHub, type GitHubBody, restGitHub, resumeTriage, triageIssue } from "../src/bot.ts";
 import { DISPATCH_EVENT, relayHoldEvent } from "../supabase/functions/intentlock-relay/handler.ts";
 
 const REPO = "AbdullahMukadam/tristack";
@@ -143,7 +143,7 @@ async function pause() {
   const outcome = await triageIssue({
     provider: new FakeProvider(firstRun()),
     gate,
-    gh: github.gh,
+    github: restGitHub(github.gh),
     repo: REPO,
     issue: ISSUE,
     user: USER,
@@ -160,7 +160,7 @@ async function resume(paused: Awaited<ReturnType<typeof pause>>, status: HoldSta
   const outcome = await resumeTriage({
     provider: new FakeProvider([done()]),
     gate,
-    gh: github.gh,
+    github: restGitHub(github.gh),
     planId: paused.planId,
     checkpoints: paused.store,
   });

@@ -20,7 +20,7 @@ import {
 import { type Gate, type HoldOutcome, HybridGate, LocalGate } from "@intentlock/sdk";
 import { beforeAll, describe, expect, test } from "vitest";
 
-import { type GitHub, type GitHubBody, LABELS, triageIssue } from "../src/bot.ts";
+import { type GitHub, type GitHubBody, LABELS, restGitHub, triageIssue } from "../src/bot.ts";
 
 const REPO = "AbdullahMukadam/tristack";
 const USER = "triage-bot@tristack.dev";
@@ -111,7 +111,7 @@ async function run(script: FakeStep[], gate: Gate, issueBody: string) {
   const outcome = await triageIssue({
     provider,
     gate,
-    gh: github.gh,
+    github: restGitHub(github.gh),
     repo: REPO,
     issue: ISSUE,
     user: USER,
